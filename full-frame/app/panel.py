@@ -39,6 +39,10 @@ def pixels(msg, depth_unit):
     return a[:, :, 0].astype(float) * (depth_unit if msg.encoding == "16UC1" else 1.0)
 
 
+class ButtonDetectionError(ValueError):
+    """The image is valid but does not contain one usable target."""
+
+
 def centre(rgb, target, roi):
     h, w = rgb.shape[:2]
     x0, y0, x1, y1 = (0, 0, w, h) if roi is None else roi
@@ -51,10 +55,10 @@ def centre(rgb, target, roi):
     labels, _ = ndimage.label(mask)
     area = np.bincount(labels.ravel())[1:]
     if not len(area) or area.max() < 14 or np.sum(area > 0.55 * area.max()) != 1:
-        raise ValueError("目标不可见或颜色有歧义，检查 ROI 或 pixel_topic")
+        raise ButtonDetectionError("目标不可见或颜色有歧义，检查画面中的红色物体")
     y, x = np.where(labels == area.argmax() + 1)
     if x.min() == 0 or x.max() == x1 - x0 - 1 or y.min() == 0 or y.max() == y1 - y0 - 1:
-        raise ValueError("目标被 ROI 边界截断")
+        raise ButtonDetectionError("目标被搜索区域边界截断")
     return np.array([x0 + (x.min() + x.max()) / 2, y0 + (y.min() + y.max()) / 2])
 
 

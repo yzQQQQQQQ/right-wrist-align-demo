@@ -56,13 +56,14 @@ def roi_bounds(width, height, roi_frac, configured):
 
 def fresh_wrist_frame(node, cfg, roi_frac, latest=None):
     import rclpy
-    from panel import MAX_AGE_NS, Sample, camera_from, centre, pixels, stamp
+    from panel import ButtonDetectionError, MAX_AGE_NS, Sample, camera_from, centre, pixels, stamp
 
     if latest is None:
         latest = subscribe_wrist(node, cfg)
     after = node.get_clock().now().nanoseconds
     deadline = time.monotonic() + 6
     previous = None
+    last_detection_error = None
     while rclpy.ok() and time.monotonic() < deadline:
         rclpy.spin_once(node, timeout_sec=0.1)
         img = latest.get("image")
@@ -80,10 +81,18 @@ def fresh_wrist_frame(node, cfg, roi_frac, latest=None):
         if rgb.ndim != 3:
             raise ValueError("需要 rgb8 或 bgr8 腕图")
         roi = roi_bounds(img.width, img.height, roi_frac, cfg.get("roi"))
-        uv = centre(rgb, "B1", roi)
+        try:
+            uv = centre(rgb, "B1", roi)
+        except ButtonDetectionError as exc:
+            # Wait at the current pose. A missed frame breaks the stability sequence.
+            previous = None
+            last_detection_error = exc
+            continue
         if previous is not None and np.linalg.norm(uv - previous) <= 2:
             return Sample(img.header, cam, uv, rgb)
         previous = uv
+    if last_detection_error is not None:
+        raise TimeoutError(f"6 秒内未重新取得两帧稳定红钮图像，最近一次拒绝原因：{last_detection_error}")
     raise TimeoutError("未取得两帧中心稳定的红按钮腕图，请核对相机话题、内参、时钟或 ROI")
 
 
