@@ -1,0 +1,17 @@
+# 右腕彩色相机和 right_arm_link7 工具参数，距离单位 m。
+arm: right
+wrist:
+  image_domain: raw
+  rgb: /right/camera/image_raw
+  info: /right/camera/camera_info
+  optical_frame: camera2
+  intrinsics: null        # 从 CameraInfo 读取与原图匹配的 K、D。
+  roi: null               # 可填原图像素 [x0,y0,x1,y1]；命令行 --roi-frac 优先。
+tool:
+  frame: null
+  tcp_m: [0.0, 0.0, 0.120]  # SDK 默认双指中心在 link7 中的位置；单指工具填实际接触点。
+  axis: [0, 0, 1]         # 工具进给方向，在 link7 中表示。
+motion:
+  gap_m: 0.006            # 执行横移所需的最小轴向间隙。
+  step_m: 0.004           # 单次横移硬上限；使用说明中的指令取 2 mm。
+  lateral_tol_m: 0.0016   # 单步模式的米制阈值。连续模式使用 --tol-px。

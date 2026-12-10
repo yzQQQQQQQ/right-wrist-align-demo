@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>右腕微调回放</title>
+  <style>
+    :root{color-scheme:light;--ink:#182820;--muted:#54645a;--line:#d0dbd1;--green:#006548;--red:#c94232;--paper:#fbfcf8}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f0f3ec;color:var(--ink);font:15px/1.55 "Inter","Microsoft YaHei","PingFang SC",sans-serif}
+    main{max-width:1420px;margin:auto;padding:clamp(16px,3vw,42px)}
+    h1,h2,p{margin:0} h1{font-size:clamp(28px,3vw,42px);line-height:1.22;letter-spacing:-.05em}
+    h2,summary{font-size:17px;font-weight:700} button,input{font:inherit} button{cursor:pointer}
+    button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2788c0;outline-offset:2px}
+    .mast,.section-head,.player-foot,.legends,.tabs{display:flex;align-items:center;gap:12px}
+    .mast,.section-head,.player-foot{justify-content:space-between}.mast{margin-bottom:20px}
+    .meta,.unit,.hint,.readout,.empty{color:var(--muted);font-size:13px}.meta{margin-top:5px}
+    .status{font-weight:700;padding:5px 13px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;background:white}
+    .reason{margin:-5px 0 15px;color:#734820;overflow-wrap:anywhere}
+    .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#1d332a;color:#f6fbf7;border-radius:12px;overflow:hidden}
+    .fact{padding:14px clamp(12px,2vw,28px);border-right:1px solid #43584d}.fact:last-child{border:0}
+    .fact .label{display:block;color:#c1d2c7;font-size:12px}.number{font:600 clamp(20px,2.6vw,33px)/1.45 "IBM Plex Mono",Consolas,monospace}
+    .fact small{color:#c1d2c7;margin-left:6px}
+    .stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr);gap:16px;align-items:stretch;margin:16px 0}
+    .card{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden;min-width:0}
+    .section-head{padding:13px 16px}.legends{flex-wrap:wrap;color:var(--muted);font-size:12px;gap:12px}
+    .ring,.cross{vertical-align:middle;display:inline-block;width:12px;height:12px;margin-right:4px}
+    .ring{border:2px solid #d44935;border-radius:50%}.cross{position:relative}
+    .cross::before,.cross::after{content:"";position:absolute;background:#238541}
+    .cross::before{height:2px;width:12px;top:5px}.cross::after{height:12px;width:2px;left:5px}
+    .media{background:#101916;display:grid;place-items:center;min-height:100px;position:relative}
+    video{display:block;width:100%;max-height:59vh;object-fit:contain}
+    #no-video{color:#f0f3ec;padding:36px}.controls{padding:14px 18px 10px}.controls input{width:100%;accent-color:var(--green)}
+    .player-foot{padding:0 18px 14px;flex-wrap:wrap}.time,.readout,td,.unit{font-variant-numeric:tabular-nums}
+    .time{font-family:Consolas,monospace;font-weight:bold}
+    .plots{display:grid;grid-template-rows:auto 1fr;gap:16px}
+    .plot-wrap{position:relative;margin:0 10px 4px}.plot{display:block;width:100%;height:clamp(148px,18vw,210px);cursor:crosshair}
+    #path{height:clamp(160px,20vw,236px)}.tabs{gap:2px;padding:2px;background:#e9eee7;border-radius:7px}
+    .tabs button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 9px;border-radius:5px}
+    .tabs button[aria-pressed=true]{color:var(--paper);background:var(--green)}
+    #planeLabel{display:block;margin:0 16px 8px;color:var(--muted);font-size:12px}
+    #plane{margin-left:6px;border:1px solid var(--line);border-radius:4px;background:white;color:var(--ink);padding:2px 4px}
+    .readout{margin:0 16px 12px;min-height:20px}
+    .tip{display:none;position:absolute;background:#20382d;color:white;padding:3px 8px;border-radius:4px;pointer-events:none;font-size:12px;max-width:100%}
+    .events{max-height:285px;overflow:auto;border-top:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+    th,td{padding:7px 12px;border-bottom:1px solid #e3e9e2;white-space:nowrap}th{position:sticky;top:0;background:#eff3ed;color:#536158;font-weight:500;z-index:1}
+    td:last-child{white-space:normal;min-width:155px;overflow-wrap:anywhere} tbody tr{cursor:pointer} tbody tr:hover{background:#edf3ea}tbody tr.selected{background:#dceee3}
+    .jump{min-width:60px;border:0;background:transparent;color:var(--green);text-align:left;padding:3px;font-family:Consolas,monospace;text-decoration:underline;text-underline-offset:3px}
+    .empty{padding:12px 16px}
+    details{margin-top:16px}summary{cursor:pointer;padding:12px 16px}pre{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:0 16px 16px;color:var(--muted)}
+    [hidden]{display:none!important}
+    @media(max-width:850px){.stage{grid-template-columns:minmax(0,1fr)}.plots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}}
+    @media(max-width:620px){.mast,.section-head{align-items:flex-start}.facts{grid-template-columns:1fr 1fr}.fact{border-bottom:1px solid #43584d}.plots{grid-template-columns:minmax(0,1fr)}.stage{gap:12px}.plot{height:160px}#path{height:200px}.section-head{flex-wrap:wrap}.hint{font-size:12px}.player-foot{gap:2px}.status{font-size:12px}}
+  </style>
+</head>
+<body><main>
+  <header class="mast"><div><h1>右腕微调回放</h1><p id="started" class="meta"></p></div><strong class="status" id="status"></strong></header>
+  <p class="reason" id="reason" hidden></p>
+  <section class="facts" aria-label="记录概要">
+    <div class="fact"><span class="label">已完成横移</span><span class="number" id="steps">—</span><small>步</small></div>
+    <div class="fact"><span class="label">累计横移指令</span><span class="number" id="travel">—</span><small>mm</small></div>
+    <div class="fact"><span class="label">末次观测误差</span><span class="number" id="final">—</span><small>px</small></div>
+    <div class="fact"><span class="label">记录时长</span><span class="number" id="duration">—</span><small>s</small></div>
+  </section>
+  <div class="stage">
+    <section class="card"><div class="section-head"><h2>腕部视频</h2><div class="legends"><span><i class="ring"></i>按钮中心</span><span><i class="cross"></i>指尖预计落点</span></div></div>
+      <div class="media"><video controls playsinline preload="metadata" id="video" aria-label="带红圈和绿十字的腕部过程视频" src="data:video/mp4;base64,__WRIST_VIDEO_BASE64__"></video>
+        <p hidden id="no-video"></p></div>
+      <div class="controls"><input aria-label="回放时间（秒）" type="range" id="scrub" min="0" max="0" step="0.01" value="0"></div>
+      <div class="player-foot"><span class="time" id="time"></span><span id="phase" class="readout" style="margin:0"></span></div>
+    </section>
+    <aside class="plots">
+      <section class="card"><div class="section-head"><h2>中心误差</h2><span class="unit">横轴 s · 纵轴 px</span></div>
+        <div class="plot-wrap"><canvas class="plot" id="errorPlot" role="img" aria-label="各次控制观测的像素误差，横轴为秒，纵轴为像素"></canvas><span class="tip"></span></div>
+        <p class="readout" id="errorRead"></p>
+      </section>
+      <section class="card"><div class="section-head"><h2>轨迹</h2>
+        <div class="tabs" role="group" aria-label="轨迹类型"><button id="pixelTab" aria-pressed="true">图像轨迹</button><button id="cmdTab" aria-pressed="false">腕系指令</button><button id="poseTab" aria-pressed="false">位置反馈</button></div></div>
+        <label id="planeLabel" hidden>body_link 投影平面<select id="plane"><option>XY</option><option>XZ</option><option>YZ</option></select></label>
+        <div class="plot-wrap"><canvas class="plot" id="path" role="img" aria-label="所选坐标系中的轨迹，切换图像、指令与位置反馈"></canvas><span class="tip"></span></div>
+        <p class="readout" id="pathRead"></p>
+      </section>
+    </aside>
+  </div>
+  <section class="card"><div class="section-head"><h2>逐步记录</h2><span class="hint">选择事件或图上的点可定位到对应画面</span></div>
+    <div class="events"><table><thead><tr><th>时间 s</th><th>步号</th><th>事件</th><th>中心误差 px</th><th>腕系 ΔX / ΔY / ΔZ（mm）</th><th>记录</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p id="no-events" hidden class="empty">本次未记录到控制事件。</p>
+  </section>
+  <details class="card"><summary>运行参数与采集信息</summary><pre id="meta"></pre></details>
+</main>
+<script type="application/json" id="report">__WRIST_REPORT_JSON__</script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("report").textContent);
+const $ = id => document.getElementById(id);
+const finite = Number.isFinite;
+const fmt = (n, digits = 2) => finite(n) ? n.toFixed(digits) : "—";
+const stamp = n => fmt(n) + " s";
+const vec = a => Array.isArray(a) && a.every(finite) ? a.map(n => fmt(n)).join(" / ") : "—";
+const uv = a => Array.isArray(a) && a.length === 2 && a.every(finite);
+const events = report.events || [], frames = report.frames || [];
+const observations = events.filter(e => e.kind === "observation" && finite(e.error_px));
+const completed = events.filter(e => e.kind === "move_done");
+const end = Math.max(0,report.duration_s || 0,events.length ? events[events.length-1].t : 0,frames.length ? frames[frames.length-1].t : 0);
+const names = {observation:"控制观测",move_start:"下发横移",move_done:"横移完成",move_error:"运动异常"};
+const states = {aligned:"已对齐",preview:"仅预览",interrupted:"已中断",failed:"运行异常",error:"运行异常"};
+const video = $("video"), scrub = $("scrub"), command = [{t:0,x:0,y:0}];
+let travel = 0, missingDelta = false;
+for(const e of completed){
+  if(!Array.isArray(e.delta_mm) || e.delta_mm.length !== 3 || !e.delta_mm.every(finite)){ missingDelta = true; continue; }
+  const last = command[command.length-1];
+  command.push({t:e.t,x:last.x+e.delta_mm[0],y:last.y+e.delta_mm[1]});
+  travel += Math.hypot(...e.delta_mm);
+}
+const point = (t,a) => uv(a) ? {t,x:a[0],y:a[1]} : {t,x:null,y:null};
+const centres = frames.length ? frames : observations;
+const red = centres.map(f => point(f.t,f.red)), green = centres.map(f => point(f.t,f.green));
+const errors = observations.map(e => ({t:e.t,x:e.t,y:e.error_px}));
+const poses=(report.poses || []).filter(p=>finite(p.t) && Array.isArray(p.xyz_mm) && p.xyz_mm.length===3 && p.xyz_mm.every(finite));
+const relativePoses=poses.map(p=>({t:p.t,xyz:p.xyz_mm.map((v,i)=>v-poses[0].xyz_mm[i])}));
+const config = report.config || {}, stats = report.stats || {};
+const tolerance = config.tol_px;
+$("started").textContent = [report.started,report.width && report.height ? report.width+" × "+report.height+" px" : ""].filter(Boolean).join("　·　");
+$("status").textContent = states[report.status] || report.status || "已记录";
+if(report.reason){$("reason").hidden=false;$("reason").textContent=report.reason;}
+$("steps").textContent = completed.length; $("travel").textContent = missingDelta ? "—" : fmt(travel,1);
+$("final").textContent = observations.length ? fmt(observations[observations.length-1].error_px) : "—";
+$("duration").textContent = fmt(end,1); scrub.max = end; scrub.disabled = !end;
+$("meta").textContent = JSON.stringify({运行参数:config,采集统计:stats},null,2);
+let canPlay = Boolean(report.has_video), time = 0, mode = "pixel";
+// The video begins at the session origin; show the first exposure on opening the report.
+let pendingSeek = frames.length ? frames[0].t : null;
+function noVideo(message){canPlay=false;video.hidden=true;$("no-video").hidden=false;$("no-video").textContent=message;}
+if(!canPlay) noVideo("本次没有可播放的视频。可用时间轴查看已记录的事件。");
+function videoError(){if(report.has_video) noVideo("浏览器无法解码视频。可用时间轴查看数据，或用支持 MP4 的浏览器打开此文件。");}
+video.addEventListener("error",videoError);if(video.error) videoError();
+function at(points,t){
+  let lo=0, hi=points.length;
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(points[mid].t<=t+1e-6)lo=mid+1;else hi=mid;}
+  return lo-1;
+}
+function seek(t){
+  time=Math.min(end,Math.max(0,t));
+  if(canPlay){
+    video.pause();
+    if(video.readyState>0){
+      pendingSeek=null;video.currentTime=Math.min(time,finite(video.duration) ? video.duration : time);
+    }else pendingSeek=time;
+  }
+  render();
+}
+function applyPendingSeek(){if(pendingSeek!==null){const target=pendingSeek;pendingSeek=null;seek(target);}}
+video.addEventListener("loadedmetadata",applyPendingSeek);
+function syncVideo(){if(canPlay){time=Math.min(end,video.currentTime);render();}}
+for(const type of ["timeupdate","seeked","ended"])video.addEventListener(type,syncVideo);
+scrub.addEventListener("input",()=>seek(Number(scrub.value)));
+const tbody=$("rows");
+for(const e of events){
+  const tr=tbody.insertRow(), button=document.createElement("button");
+  button.className="jump";button.textContent=fmt(e.t);button.setAttribute("aria-label","定位到 "+stamp(e.t));
+  tr.insertCell().append(button);
+  const detail=[e.message,uv(e.red) && uv(e.green) ? "红 ("+vec(e.red)+")　绿 ("+vec(e.green)+") px" : "",
+    Array.isArray(e.error_mm) ? "腕系面内误差 ("+vec(e.error_mm)+") mm" : ""].filter(Boolean).join("　");
+  const displacement=Array.isArray(e.proposed_delta_mm) ? "建议 "+vec(e.proposed_delta_mm) : vec(e.delta_mm);
+  for(const content of [e.step ?? "—",names[e.kind] || e.kind,fmt(e.error_px),displacement,detail])tr.insertCell().textContent=content;
+  tr.addEventListener("click",()=>seek(e.t));
+}
+$("no-events").hidden=events.length>0;
+let currentRow=-1;
+function selectRow(i){
+  if(i===currentRow)return;
+  if(currentRow>=0)tbody.rows[currentRow].classList.remove("selected");
+  if(i>=0)tbody.rows[i].classList.add("selected");
+  currentRow=i;
+}
+const validPoint=p=>p && finite(p.x) && finite(p.y);
+const errorPlot=$("errorPlot"), pathPlot=$("path");
+const greenInk="#138853", redInk="#c94232", blueInk="#236a81";
+function bounds(series){
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(const points of series)for(const p of points)if(validPoint(p)){
+    xmin=Math.min(xmin,p.x);xmax=Math.max(xmax,p.x);ymin=Math.min(ymin,p.y);ymax=Math.max(ymax,p.y);
+  }
+  return {xmin,xmax,ymin,ymax};
+}
+const pixelBounds=bounds([red,green]),commandBounds=bounds([command]),errorBounds=bounds([errors]);
+const feedbackPlanes={};
+for(const plane of ["XY","XZ","YZ"]){
+  const i="XYZ".indexOf(plane[0]),j="XYZ".indexOf(plane[1]);
+  const points=relativePoses.map(p=>({t:p.t,x:p.xyz[i],y:p.xyz[j]}));
+  feedbackPlanes[plane]={points,bounds:bounds([points])};
+}
+const surfaces=new Map();
+function chart(canvas,series,b,kind){
+  const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(window.devicePixelRatio||1,2);
+  if(w<1||h<1)return;
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  }
+  const ctx=canvas.getContext("2d");ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="11px Consolas, monospace";ctx.lineWidth=1;
+  if(!finite(b.xmin)){
+    ctx.fillStyle="#617268";ctx.textAlign="center";ctx.fillText("暂无有效观测",w/2,h/2);
+    surfaces.delete(canvas);return;
+  }
+  const left=49,right=w-14,top=12,bottom=h-25,gw=right-left,gh=bottom-top;
+  let {xmin,xmax,ymin,ymax}=b;
+  if(kind==="error"){
+    xmin=0;xmax=Math.max(0.1,end);ymin=0;ymax=Math.max(1,b.ymax,finite(tolerance)?tolerance:0)*1.12;
+  }else{
+    const factor=Math.max((xmax-xmin || 1)/gw,(ymax-ymin || 1)/gh)*1.18;
+    const xc=(xmin+xmax)/2,yc=(ymin+ymax)/2;
+    xmin=xc-gw*factor/2;xmax=xc+gw*factor/2;ymin=yc-gh*factor/2;ymax=yc+gh*factor/2;
+  }
+  const X=v=>left+(v-xmin)*gw/(xmax-xmin);
+  const Y=v=>kind==="pixel" ? top+(v-ymin)*gh/(ymax-ymin) : bottom-(v-ymin)*gh/(ymax-ymin);
+  const tick=n=>Math.abs(n)>=100?n.toFixed(0):Number(n.toFixed(1)).toString();
+  const line=(x1,y1,x2,y2,color)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+  for(let i=0;i<=4;i++){
+    const f=i/4,x=xmin+f*(xmax-xmin),y=ymin+f*(ymax-ymin);
+    line(X(x),top,X(x),bottom,"#e0e7de");line(left,Y(y),right,Y(y),"#e0e7de");
+    ctx.fillStyle="#617268";ctx.textAlign="right";ctx.fillText(tick(y),left-5,Y(y)+3);
+    ctx.textAlign="center";ctx.fillText(tick(x),X(x),bottom+16);
+  }
+  if(kind==="error" && finite(tolerance)){
+    ctx.setLineDash([5,4]);line(left,Y(tolerance),right,Y(tolerance),"#9a793e");ctx.setLineDash([]);
+  }
+  if(kind==="error")line(X(time),top,X(time),bottom,"#809188");
+  for(const s of series){
+    ctx.beginPath();ctx.lineWidth=1.6;ctx.strokeStyle=s.color;let pen=false;
+    for(const p of s.points){
+      if(!validPoint(p)){pen=false;continue;}
+      if(pen)ctx.lineTo(X(p.x),Y(p.y));else ctx.moveTo(X(p.x),Y(p.y));
+      pen=true;
+    }
+    ctx.stroke();ctx.fillStyle=s.color;
+    // Show the measured samples on the error chart, including a one-sample run.
+    if(kind==="error"){
+      ctx.beginPath();for(const p of s.points){ctx.moveTo(X(p.x)+2,Y(p.y));ctx.arc(X(p.x),Y(p.y),2,0,2*Math.PI);}ctx.fill();
+    }
+    const p=s.points[at(s.points,time)];
+    if(!validPoint(p))continue;
+    const x=X(p.x),y=Y(p.y);ctx.lineWidth=2;
+    if(s.cross){line(x-5,y,x+5,y,s.color);line(x,y-5,x,y+5,s.color);}
+    else{ctx.beginPath();ctx.fillStyle="white";ctx.arc(x,y,4,0,2*Math.PI);ctx.fill();ctx.strokeStyle=s.color;ctx.stroke();}
+  }
+  surfaces.set(canvas,{X,Y,points:series[0].points});
+}
+function setupPointer(canvas){
+  const tip=canvas.nextElementSibling;
+  function find(event){
+    const surface=surfaces.get(canvas);if(!surface)return null;
+    const box=canvas.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+    let best=null,dist=Infinity;
+    for(const p of surface.points)if(validPoint(p)){
+      const d=(surface.X(p.x)-x)**2+(surface.Y(p.y)-y)**2;
+      if(d<dist || (d===dist && best && Math.abs(p.t-time)<Math.abs(best.t-time))){dist=d;best=p;}
+    }
+    return {best,x,y};
+  }
+  canvas.addEventListener("pointermove",ev=>{
+    const hit=find(ev);if(!hit || !hit.best){tip.style.display="none";return;}
+    const p=hit.best;
+    tip.textContent=stamp(p.t)+" · "+(canvas===errorPlot?fmt(p.y)+" px":fmt(p.x,1)+", "+fmt(p.y,1)+(mode==="pixel"?" px":" mm"));
+    tip.style.display="block";tip.style.left=Math.max(0,Math.min(hit.x+7,canvas.clientWidth-tip.offsetWidth))+"px";
+    tip.style.top=Math.max(0,hit.y-tip.offsetHeight-3)+"px";
+  });
+  canvas.addEventListener("pointerleave",()=>{tip.style.display="none";});
+  canvas.addEventListener("click",ev=>{const hit=find(ev);if(hit && hit.best)seek(hit.best.t);});
+}
+setupPointer(errorPlot);setupPointer(pathPlot);
+function changeMode(value){
+  mode=value;$("pixelTab").setAttribute("aria-pressed",String(value==="pixel"));
+  $("cmdTab").setAttribute("aria-pressed",String(value==="command"));
+  $("poseTab").setAttribute("aria-pressed",String(value==="pose"));
+  $("planeLabel").hidden=value!=="pose";render();
+}
+$("pixelTab").addEventListener("click",()=>changeMode("pixel"));$("cmdTab").addEventListener("click",()=>changeMode("command"));
+$("poseTab").addEventListener("click",()=>changeMode("pose"));$("plane").addEventListener("change",render);
+function render(){
+  scrub.value=time;$("time").textContent=stamp(time)+" / "+stamp(end);
+  const ei=at(events,time), e=events[ei], obs=observations[at(observations,time)];
+  selectRow(ei);$("phase").textContent=e ? (names[e.kind] || e.kind)+" · 步号 "+(e.step??"—") : "等待首次控制观测";
+  $("errorRead").textContent="最近观测 "+(obs ? fmt(obs.error_px)+" px" : "—")+(finite(tolerance)?"　容差 "+fmt(tolerance,1)+" px":"");
+  chart(errorPlot,[{points:errors,color:blueInk}],errorBounds,"error");
+  if(mode==="pixel"){
+    chart(pathPlot,[{points:red,color:redInk},{points:green,color:greenInk,cross:true}],pixelBounds,"pixel");
+    const i=at(centres,time), p=red[i], g=green[i];
+    $("pathRead").textContent="原图 (u, v)，v 向下　红 "+(validPoint(p)?vec([p.x,p.y]):"—")+"　绿 "+(validPoint(g)?vec([g.x,g.y]):"—")+" px";
+  }else if(mode==="command"){
+    chart(pathPlot,[{points:command,color:blueInk}],commandBounds,"command");
+    const p=command[Math.max(0,at(command,time))];
+    $("pathRead").textContent="已完成指令累计 (X, Y)　"+vec([p.x,p.y])+" mm"+(missingDelta?"　部分指令缺少位移":"");
+  }else{
+    const data=feedbackPlanes[$("plane").value];
+    chart(pathPlot,[{points:data.points,color:blueInk}],data.bounds,"pose");
+    const p=relativePoses[at(relativePoses,time)];
+    $("pathRead").textContent=poses.length ? "right_arm_link7 相对首帧，在 body_link 中的 ΔXYZ　"+(p?vec(p.xyz)+" mm":"等待首帧反馈") : "本次没有 body_link ← right_arm_link7 位置反馈。";
+  }
+}
+window.addEventListener("resize",render);render();
+if(canPlay && video.readyState>0)applyPendingSeek();
+</script></body></html>

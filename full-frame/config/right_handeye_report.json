@@ -1,0 +1,273 @@
+{
+  "report_type": "wrist_handeye_v1",
+  "arm": "right",
+  "input": "/home/jetson/jszn123/handeye_samples/right",
+  "status": "candidate",
+  "skipped": {
+    "1796662070706277000_6624f81d": "单帧 PnP 重投影 RMS 43.44 px 超出筛选阈值 2 px",
+    "1796663162820266000_9d938347": "preview_only：至少需要 6 个跨二维分布的 ChArUco 内角点",
+    "1796663599813498000_59acccce": "preview_only：至少需要 6 个跨二维分布的 ChArUco 内角点"
+  },
+  "review_notes": [
+    "留出角点预测 P95 超过 5 px（初筛提醒），请核对最差帧、板是否移动及姿态覆盖。"
+  ],
+  "max_pnp_rms_px": 2.0,
+  "folders": 25,
+  "usable_before_dedup": 22,
+  "distinct_poses": 22,
+  "training_ids": [
+    "1796660164527647000_643d4d51",
+    "1796662353489024000_8737ab21",
+    "1796663225071292000_fdf0b554",
+    "1796663261501054000_b2530651",
+    "1796663367254259000_3ec80de4",
+    "1796663392551435000_23bef377",
+    "1796663448310133000_a36735ad",
+    "1796663467175072000_ce74e230",
+    "1796663559299642000_dffb6476",
+    "1796663653348141000_cf9d45d5",
+    "1796663671044945000_6a8caa47",
+    "1796663720491410000_6a382f3a",
+    "1796663740324317000_f1d5228c",
+    "1796663799451184000_032bd4eb",
+    "1796663844469372000_a8553195",
+    "1796663860190159000_e07118a3",
+    "1796663910900614000_3ad51713"
+  ],
+  "validation_ids": [
+    "1796663342225049000_7f72e002",
+    "1796663412880430000_14dad3e5",
+    "1796663522369749000_25b680c1",
+    "1796663700062378000_ef6a7549",
+    "1796663812947939000_b9c292af"
+  ],
+  "training_motion": {
+    "max_relative_deg": 39.070948398205935,
+    "second_axis_rms_deg": 9.959234168320416,
+    "second_to_first_ratio": 0.6249256826058163
+  },
+  "training": {
+    "samples": [
+      {
+        "sample": "1796660164527647000_643d4d51",
+        "corners": 15,
+        "pnp_rms_px": 1.2498594622650576,
+        "board_delta_mm": 27.44644757833606,
+        "board_delta_deg": 4.3090567254542265,
+        "prediction_rms_px": 79.80179427573059
+      },
+      {
+        "sample": "1796662353489024000_8737ab21",
+        "corners": 7,
+        "pnp_rms_px": 0.6960056779671558,
+        "board_delta_mm": 10.000760926971921,
+        "board_delta_deg": 4.457277026100455,
+        "prediction_rms_px": 18.692841138204663
+      },
+      {
+        "sample": "1796663225071292000_fdf0b554",
+        "corners": 7,
+        "pnp_rms_px": 0.41628759252895947,
+        "board_delta_mm": 5.912858161569815,
+        "board_delta_deg": 3.249157934377925,
+        "prediction_rms_px": 15.901775997864403
+      },
+      {
+        "sample": "1796663261501054000_b2530651",
+        "corners": 10,
+        "pnp_rms_px": 0.9112978279590601,
+        "board_delta_mm": 4.5737544716238325,
+        "board_delta_deg": 3.8872860035530206,
+        "prediction_rms_px": 11.710770451771035
+      },
+      {
+        "sample": "1796663367254259000_3ec80de4",
+        "corners": 9,
+        "pnp_rms_px": 0.7598292699492806,
+        "board_delta_mm": 5.236805485487103,
+        "board_delta_deg": 1.3154599380898016,
+        "prediction_rms_px": 11.5005198598459
+      },
+      {
+        "sample": "1796663392551435000_23bef377",
+        "corners": 13,
+        "pnp_rms_px": 0.866271809850887,
+        "board_delta_mm": 2.8564838581340024,
+        "board_delta_deg": 1.4413541542754182,
+        "prediction_rms_px": 5.908425159714963
+      },
+      {
+        "sample": "1796663448310133000_a36735ad",
+        "corners": 12,
+        "pnp_rms_px": 0.8677354416033151,
+        "board_delta_mm": 0.5641850429270179,
+        "board_delta_deg": 0.5077165828809175,
+        "prediction_rms_px": 1.6095732298046317
+      },
+      {
+        "sample": "1796663467175072000_ce74e230",
+        "corners": 8,
+        "pnp_rms_px": 0.9146710482107602,
+        "board_delta_mm": 4.691484555995078,
+        "board_delta_deg": 1.0959709676234097,
+        "prediction_rms_px": 9.315641521505981
+      },
+      {
+        "sample": "1796663559299642000_dffb6476",
+        "corners": 6,
+        "pnp_rms_px": 0.7543833500567085,
+        "board_delta_mm": 11.053865826312178,
+        "board_delta_deg": 1.583232103873501,
+        "prediction_rms_px": 24.789389277540685
+      },
+      {
+        "sample": "1796663653348141000_cf9d45d5",
+        "corners": 6,
+        "pnp_rms_px": 0.7002069595362064,
+        "board_delta_mm": 6.7855922853530215,
+        "board_delta_deg": 2.342208904345075,
+        "prediction_rms_px": 15.713508218060866
+      },
+      {
+        "sample": "1796663671044945000_6a8caa47",
+        "corners": 11,
+        "pnp_rms_px": 0.7606738968836146,
+        "board_delta_mm": 3.0196244340994123,
+        "board_delta_deg": 2.1687546638805486,
+        "prediction_rms_px": 7.383089931010832
+      },
+      {
+        "sample": "1796663720491410000_6a382f3a",
+        "corners": 14,
+        "pnp_rms_px": 0.7924340847082396,
+        "board_delta_mm": 7.109768221616233,
+        "board_delta_deg": 1.364908834080769,
+        "prediction_rms_px": 14.596340548479727
+      },
+      {
+        "sample": "1796663740324317000_f1d5228c",
+        "corners": 17,
+        "pnp_rms_px": 1.0003014916837005,
+        "board_delta_mm": 6.33128893789191,
+        "board_delta_deg": 1.2723504551757114,
+        "prediction_rms_px": 13.565415529838852
+      },
+      {
+        "sample": "1796663799451184000_032bd4eb",
+        "corners": 6,
+        "pnp_rms_px": 0.2123969214152567,
+        "board_delta_mm": 3.4117022445885086,
+        "board_delta_deg": 3.2147159068812434,
+        "prediction_rms_px": 8.434431591755063
+      },
+      {
+        "sample": "1796663844469372000_a8553195",
+        "corners": 14,
+        "pnp_rms_px": 1.081423062669454,
+        "board_delta_mm": 18.94636674935928,
+        "board_delta_deg": 5.503415649885703,
+        "prediction_rms_px": 34.39639131725544
+      },
+      {
+        "sample": "1796663860190159000_e07118a3",
+        "corners": 9,
+        "pnp_rms_px": 1.0647203507427512,
+        "board_delta_mm": 9.43831388400714,
+        "board_delta_deg": 1.2662707506715118,
+        "prediction_rms_px": 17.874374491895537
+      },
+      {
+        "sample": "1796663910900614000_3ad51713",
+        "corners": 11,
+        "pnp_rms_px": 0.8895850501863894,
+        "board_delta_mm": 12.739317969933209,
+        "board_delta_deg": 3.606003664655527,
+        "prediction_rms_px": 19.810874047330497
+      }
+    ],
+    "prediction_rms_px": 28.238185793301003,
+    "prediction_p95_px": 78.63954347139081,
+    "board_delta_median_mm": 6.33128893789191,
+    "board_delta_max_mm": 27.44644757833606,
+    "board_delta_max_deg": 5.503415649885703
+  },
+  "validation": {
+    "samples": [
+      {
+        "sample": "1796663342225049000_7f72e002",
+        "corners": 6,
+        "pnp_rms_px": 0.8032625873939245,
+        "board_delta_mm": 2.313050506593648,
+        "board_delta_deg": 2.2079025005396495,
+        "prediction_rms_px": 7.08512775235968
+      },
+      {
+        "sample": "1796663412880430000_14dad3e5",
+        "corners": 11,
+        "pnp_rms_px": 0.8272222773109611,
+        "board_delta_mm": 5.371046003232299,
+        "board_delta_deg": 2.1669984800880413,
+        "prediction_rms_px": 10.870070886618777
+      },
+      {
+        "sample": "1796663522369749000_25b680c1",
+        "corners": 14,
+        "pnp_rms_px": 0.8069862942110687,
+        "board_delta_mm": 7.5183979735143875,
+        "board_delta_deg": 4.568843390638785,
+        "prediction_rms_px": 18.42852060686623
+      },
+      {
+        "sample": "1796663700062378000_ef6a7549",
+        "corners": 10,
+        "pnp_rms_px": 0.8940698370222783,
+        "board_delta_mm": 3.463240498102663,
+        "board_delta_deg": 2.840149232740386,
+        "prediction_rms_px": 6.05196226673084
+      },
+      {
+        "sample": "1796663812947939000_b9c292af",
+        "corners": 8,
+        "pnp_rms_px": 0.5149487932481235,
+        "board_delta_mm": 10.567701157182976,
+        "board_delta_deg": 8.175051629030522,
+        "prediction_rms_px": 20.50606916707867
+      }
+    ],
+    "prediction_rms_px": 14.346823386118952,
+    "prediction_p95_px": 21.17770288479943,
+    "board_delta_median_mm": 5.371046003232299,
+    "board_delta_max_mm": 10.567701157182976,
+    "board_delta_max_deg": 8.175051629030522
+  },
+  "parent_frame": "right_arm_link7",
+  "camera_image_frame": "camera2",
+  "coordinate_convention": "camera optical coordinates (x right, y down, z forward) to wrist link",
+  "translation_unit": "m",
+  "T_wrist_from_camera": [
+    [
+      0.17524864809969637,
+      -0.9152938735214797,
+      -0.36266380634586987,
+      0.0564718394729897
+    ],
+    [
+      0.9754057902230493,
+      0.21143502296246758,
+      -0.0622798158652559,
+      0.00462857168141679
+    ],
+    [
+      0.1336841641279094,
+      -0.3428299230798079,
+      0.9298366459236351,
+      0.004829401591542609
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

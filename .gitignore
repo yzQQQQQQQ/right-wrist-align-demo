@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+reports/
+wrist_auto_preview.png
+*.log
